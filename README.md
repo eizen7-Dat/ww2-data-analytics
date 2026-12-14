@@ -102,6 +102,15 @@ Las cifras clave se comprobaron en más de una herramienta:
 4. **Los eventos se concentran en la guerra:** 286 de 336 (85%) comienzan entre 1939 y 1945, con un máximo en 1944 (57).
 5. **Aviones e instalaciones:** el rol más común es `Fighter` (76 modelos, 22%) y la instalación más frecuente es el aeródromo (94).
 
+
+![Eventos por año de inicio](images/g3_eventos_por_anio.png)
+6. **Los eventos se concentran en la guerra:** 286 de 336 (85%) comienzan entre 1939 y 1945, con un máximo en 1944 (57).
+
+
+![Aviones por rol e instalaciones por tipo principal](images/g4_roles_y_instalaciones.png)
+7. **Aviones e instalaciones:** el rol más común es `Fighter` (76 modelos, 22%) y la instalación más frecuente es el aeródromo (94).
+
+
 ## Límites del análisis
 
 - **Es un catálogo, no producción real.** Cada fila es una entrada documentada, no una cantidad de unidades fabricadas.
