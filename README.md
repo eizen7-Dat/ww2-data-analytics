@@ -4,7 +4,7 @@ Proyecto de análisis de datos de punta a punta sobre un catálogo de aviones, b
 
 > **Lo más importante que dejó el proyecto:** al contar barcos, Alemania parecía liderar con 957. Pero el 68% de esos buques eran submarinos y dragaminas listados casco por casco. Al comparar por **clases distintas**, el orden cambia: EE. UU. 75, Japón 72, Alemania 57. Antes de comparar, hay que preguntarse qué mide realmente cada fila.
 
-![Panorama del dashboard](images/dashboard_pagina1.png)
+![Panorama del dashboard](dashboard_pagina1.PNG)
 <!-- Reemplaza con la captura de tu dashboard -->
 
 ## Objetivo y preguntas
@@ -91,13 +91,13 @@ Las cifras clave se comprobaron en más de una herramienta:
 
 ## Hallazgos
 
-![Variedad por potencia](images/g1b_variedad_potencia.png)
+![Variedad por potencia](g1b_variedad_potencia.png)
 
 1. **Ninguna potencia domina todas las categorías.** EE. UU. y Japón lideran en aviones (75 y 74) y en clases de barcos (75 y 72). Alemania lidera en vehículos (38) y armas (88).
 2. **Los 957 barcos alemanes engañan.** Son 57 clases distintas, y el 68% de los buques son submarinos (354) o dragaminas (293).
 3. **El "pico naval del Eje" de 1940-1941 viene de submarinos y dragaminas** (79 y 78 buques por año). Entre los demás buques, lo que destaca es el aumento aliado de 1942-1943 (43 y 49).
 
-![Buques por año](images/g2b_buques_por_anio.png)
+![Buques por año](g2b_buques_por_anio.png)
 
 4. **Los eventos se concentran en la guerra:** 286 de 336 (85%) comienzan entre 1939 y 1945, con un máximo en 1944 (57).
 5. **Aviones e instalaciones:** el rol más común es `Fighter` (76 modelos, 22%) y la instalación más frecuente es el aeródromo (94).
@@ -117,27 +117,19 @@ Las cifras clave se comprobaron en más de una herramienta:
 ## Dashboard
 
 <!-- Añade aquí tus capturas, por ejemplo: -->
-![Página 1](images/dashboard_pagina1.png)
+![Página 1](dashboard_pagina1.PNG)
+![Página 2](dashboard_pagina2.PNG)
 
 ## Estructura del repositorio
 
 ```
 ├── README.md
 ├── requirements.txt
-├── notebooks/
-│   ├── 01_limpieza_y_modelo_sql.ipynb   # diagnóstico, limpieza, dim_pais, carga a SQL
-│   └── 02_eda.ipynb                     # análisis exploratorio y gráficos
-├── sql/
-│   ├── 01_esquema.sql                   # tablas, llaves foráneas y vista
-│   └── 02_consultas.sql                 # consultas analíticas
-├── excel/
-│   └── ww2_validacion.xlsx              # tabla dinámica y BUSCARV
-├── powerbi/
-│   └── ww2_dashboard.pbix
-├── data/
-│   ├── raw/                             # no incluido: descárgalo de Kaggle
-│   └── clean/                           # CSV limpios
-└── images/
+├── 01_limpieza_y_modelo_sql.ipynb   # diagnóstico, limpieza, dim_pais, carga a SQL
+├── 02_eda.ipynb                     # análisis exploratorio y gráficos
+├── sql02_consultas.sqbpro           # consultas SQL (proyecto de DB Browser for SQLite)
+├── g1b_..., g2b_..., g3_..., g4_... # gráficos del análisis exploratorio
+└── dashboard_pagina1.PNG, dashboard_pagina2.PNG
 ```
 
 ## Cómo reproducirlo
@@ -147,6 +139,7 @@ Las cifras clave se comprobaron en más de una herramienta:
 3. Ejecuta `notebooks/01_limpieza_y_modelo_sql.ipynb` (genera `data/clean/` y `sql/ww2.db`).
 4. Ejecuta `notebooks/02_eda.ipynb`.
 5. Abre `powerbi/ww2_dashboard.pbix`. Si Power BI no encuentra los archivos, actualiza la ruta de origen en **Transformar datos → Configuración del origen de datos**.
+6.  > **Nota:** en este repositorio los archivos están sin carpetas. Los notebooks esperan la estructura `notebooks/`, `data/raw/`, `data/clean/`, `sql/` e `images/`; si los descargas, recrea esas carpetas antes de ejecutarlos.
 
 ## Próximos pasos
 
