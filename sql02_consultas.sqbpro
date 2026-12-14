@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?><sqlb_project><db path="sql02_consultas.db" readonly="0" foreign_keys="0" case_sensitive_like="0" temp_store="0" wal_autocheckpoint="1000" synchronous="2"/><attached/><window><main_tabs open="structure browser pragmas query" current="3"/></window><tab_structure><column_width id="0" width="300"/><column_width id="1" width="0"/><column_width id="2" width="100"/><column_width id="3" width="2369"/><column_width id="4" width="0"/><expanded_item id="0" parent="1"/><expanded_item id="1" parent="1"/><expanded_item id="2" parent="1"/><expanded_item id="3" parent="1"/></tab_structure><tab_browse><table title="aircraft" custom_title="0" dock_id="1" table="4,8:mainaircraft"/><dock_state state="000000ff00000000fd00000001000000020000000000000000fc0100000001fb000000160064006f0063006b00420072006f00770073006500310100000000ffffffff0000011e00ffffff000000000000000000000004000000040000000800000008fc00000000"/><default_encoding codec=""/><browse_table_settings/></tab_browse><tab_sql><sql name="SQL 1*">-- 1) Variedad de equipamiento por potencia (usa CTEs y LEFT JOIN)
+WITH
+av AS (SELECT d.potencia, COUNT(*) AS aviones
+       FROM aircraft a JOIN dim_pais d ON d.country = a.country
+       GROUP BY d.potencia),
+ba AS (SELECT d.potencia, COUNT(DISTINCT s.class) AS clases_barcos
+       FROM ships s JOIN dim_pais d ON d.country = s.country
+       WHERE s.class &lt;&gt; 'No Classification'
+       GROUP BY d.potencia),
+ve AS (SELECT d.potencia, COUNT(*) AS vehiculos
+       FROM vehicles v JOIN dim_pais d ON d.country = v.country
+       GROUP BY d.potencia),
+ar AS (SELECT d.potencia, COUNT(*) AS armas
+       FROM weapons w JOIN dim_pais d ON d.country = w.country
+       GROUP BY d.potencia)
+SELECT p.potencia, p.bando,
+       COALESCE(av.aviones, 0)       AS aviones,
+       COALESCE(ba.clases_barcos, 0) AS clases_barcos,
+       COALESCE(ve.vehiculos, 0)     AS vehiculos,
+       COALESCE(ar.armas, 0)         AS armas,
+       COALESCE(av.aviones, 0) + COALESCE(ba.clases_barcos, 0)
+         + COALESCE(ve.vehiculos, 0) + COALESCE(ar.armas, 0) AS total_variedad
+FROM (SELECT DISTINCT potencia, bando FROM dim_pais) p
+LEFT JOIN av ON av.potencia = p.potencia
+LEFT JOIN ba ON ba.potencia = p.potencia
+LEFT JOIN ve ON ve.potencia = p.potencia
+LEFT JOIN ar ON ar.potencia = p.potencia
+ORDER BY total_variedad DESC
+LIMIT 10;
+
+-- 2) Top fabricantes de aviones y su peso dentro de su país (función de ventana)
+SELECT manufacturer AS fabricante, country AS pais, COUNT(*) AS modelos,
+       ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (PARTITION BY country), 1) AS pct_del_pais
+FROM aircraft
+WHERE manufacturer IS NOT NULL
+GROUP BY manufacturer, country
+ORDER BY modelos DESC
+LIMIT 10;
+
+-- 3) Buques botados por año, bando y grupo (separa submarinos y dragaminas)
+SELECT s.launch_year AS anio, d.bando,
+       CASE WHEN s.class LIKE '%Submarine%' OR s.class LIKE '%Minesweeper%'
+            THEN 'Submarinos y dragaminas' ELSE 'Resto' END AS grupo,
+       COUNT(*) AS buques
+FROM ships s
+JOIN dim_pais d ON d.country = s.country
+WHERE s.launch_year BETWEEN 1938 AND 1945
+  AND d.bando IN ('Aliados', 'Eje')
+GROUP BY s.launch_year, d.bando, grupo
+ORDER BY s.launch_year, d.bando, grupo;
+
+-- 4) Calidad de datos: % de barcos con año, por país
+SELECT country AS pais, COUNT(*) AS buques,
+       ROUND(100.0 * SUM(CASE WHEN launch_year IS NOT NULL THEN 1 ELSE 0 END) / COUNT(*), 0) AS pct_con_anio
+FROM ships
+GROUP BY country
+HAVING COUNT(*) &gt;= 10
+ORDER BY buques DESC;
+
+-- 5) Eventos por año con acumulado (función de ventana)
+SELECT year_start AS anio, COUNT(*) AS eventos,
+       SUM(COUNT(*)) OVER (ORDER BY year_start) AS acumulado
+FROM events
+WHERE year_start IS NOT NULL
+GROUP BY year_start
+ORDER BY year_start;
+
+-- 6) Instalaciones por bando y tipo principal
+SELECT d.bando, f.type_primary AS tipo, COUNT(*) AS instalaciones
+FROM facilities f
+JOIN dim_pais d ON d.country = f.country
+GROUP BY d.bando, f.type_primary
+ORDER BY d.bando, instalaciones DESC;</sql><current_tab id="0"/></tab_sql></sqlb_project>

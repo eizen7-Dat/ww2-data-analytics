@@ -1,0 +1,18 @@
+# Datos originales: no se redistribuyen (ver README, sección Cómo reproducirlo)
+data/raw/
+
+# Base de datos generada por el notebook 01
+sql/*.db
+
+# Si la licencia del dataset NO permite redistribuir los datos,
+# quita el "#" de estas líneas para excluir también los datos derivados:
+data/clean/
+powerbi/*.pbix
+excel/*.xlsx
+
+# Jupyter y Python
+.ipynb_checkpoints/
+__pycache__/
+
+# Temporales de Office
+~$*
