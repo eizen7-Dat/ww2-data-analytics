@@ -1,4 +1,4 @@
-# Segunda Guerra Mundial: análisis de datos con Python, SQL, Excel y Power BI
+<img width="273" height="264" alt="image" src="https://github.com/user-attachments/assets/e9fbe5f1-dd67-4394-bf8c-592628815f8d" /># Segunda Guerra Mundial: análisis de datos con Python, SQL, Excel y Power BI
 
 Proyecto de análisis de datos de punta a punta sobre un catálogo de aviones, barcos, vehículos, armas, instalaciones, eventos y libros de la Segunda Guerra Mundial. Incluye limpieza de datos con problemas reales de scraping, modelado, validación cruzada de cifras en tres herramientas y un dashboard en Power BI.
 
@@ -123,6 +123,81 @@ Excel se usó como **tercera comprobación**: una herramienta distinta a Python 
 | Las fórmulas escritas junto a la tabla `dim_pais` crearon dos columnas nuevas con `#N/D` | Una tabla de Excel se expande sola a las columnas vecinas, y en esa hoja `E2` era otra columna, no el país | Se eliminaron las columnas y las fórmulas se escribieron en la hoja `aircraft` |
 
 **Alcance y límites:** en Excel solo se validaron los aviones. Las demás tablas se validaron en Python y SQL. El libro `ww2_validacion.xlsx` no se incluye en el repositorio porque contiene datos del dataset, por eso se muestra la captura.
+
+
+### 5. SQL: base de datos y consultas
+
+Los CSV limpios se cargaron en una base **SQLite** (`ww2.db`, generada por el notebook 01) para modelar las tablas con llaves y practicar consultas analíticas. Las consultas se ejecutaron en **DB Browser for SQLite**, y las capturas muestran cada una con su resultado.
+
+**Esquema**
+
+| Tabla | Llave primaria | Llave foránea |
+|---|---|---|
+| `dim_pais` | `pais_id` (y `country` único) | — |
+| `aircraft` | `aircraft_id` | `country` → `dim_pais(country)` |
+| `ships` | `ships_id` | `country` → `dim_pais(country)` |
+| `vehicles` | `vehicles_id` | `country` → `dim_pais(country)` |
+| `weapons` | `weapons_id` | `country` → `dim_pais(country)` |
+| `facilities` | `facilities_id` | `country` → `dim_pais(country)` |
+| `events` | `events_id` | — (independiente) |
+| `books` | `books_id` | — (independiente) |
+
+Además hay una **vista**, `v_equipamiento`, que une `aircraft`, `ships`, `vehicles` y `weapons` con `UNION ALL` en una sola tabla con columnas comunes (`categoria`, `name`, `subtipo`, `country`, `manufacturer`, `launch_year`).
+
+![Estructura de la base de datos en DB Browser for SQLite](sql_estructura.PNG)
+
+**Decisiones de diseño**
+
+- `launch_year` es `INTEGER` y admite `NULL`: los 659 barcos sin año no se rellenan ni se inventan.
+- Las fechas se guardan como texto ISO (`YYYY-MM-DD`), porque SQLite no tiene un tipo fecha.
+- Se activó `PRAGMA foreign_keys = ON` y las tablas se cargaron en orden (primero `dim_pais`), de modo que la base **rechaza países que no existan** en la tabla de referencia.
+
+**Carga y comprobaciones**
+
+Tras cargar los datos se verificó que las filas coinciden con los CSV limpios (45, 339, 1.786, 193, 385, 260, 336 y 484), que `PRAGMA foreign_key_check` no devuelve violaciones de llaves foráneas y que `launch_year` tiene 1.127 valores enteros y 659 nulos.
+
+![Resultado de la carga y comprobaciones](sql_carga.PNG)
+
+**Consultas analíticas**
+
+| # | Qué responde | Técnica de SQL |
+|---|---|---|
+| 1 | Variedad de equipamiento por potencia (aviones, clases de barcos, vehículos, armas) | CTE (`WITH`), `LEFT JOIN`, `COALESCE` |
+| 2 | Top fabricantes de aviones y su peso dentro de su país | Función de ventana `SUM() OVER (PARTITION BY ...)` |
+| 3 | Buques botados por año, bando y grupo (submarinos y dragaminas contra el resto) | `CASE WHEN` dentro de `GROUP BY` |
+| 4 | Porcentaje de barcos con año, por país (calidad de datos) | `HAVING`, porcentaje con `CASE` |
+| 5 | Eventos por año con acumulado | `SUM(COUNT(*)) OVER (ORDER BY ...)` |
+| 6 | Instalaciones por bando y tipo principal | `GROUP BY` con dos columnas |
+
+**Consulta 1: variedad de equipamiento por potencia.** Combina en una sola tabla los aviones, vehículos y armas (modelos) y las clases distintas de barcos, con una CTE por categoría y `LEFT JOIN` para no perder las potencias que no tienen alguna categoría. Los barcos se cuentan por clase y no por casco, para que sean comparables con el resto.
+
+![Consulta 1: variedad de equipamiento por potencia](sql_consulta1.PNG)
+
+**Consulta 2: fabricantes de aviones.** Mitsubishi Heavy Industries tiene 26 modelos, el 35,1% de los aviones japoneses con fabricante registrado, y Nakajima 16 (21,6%).
+
+![Consulta 2: top fabricantes de aviones](sql_consulta2.PNG)
+
+**Consulta 3: buques por año, bando y grupo.** Separa los submarinos y dragaminas del resto de buques. Los buques del Eje en 1940 suman 79 (submarinos y dragaminas) más 21 (resto), es decir, 100. Los Aliados en 1942 suman 22 más 43, es decir, 65, y en 1943, 29 más 49, es decir, 78. Coincide con el gráfico de Python.
+
+![Consulta 3: buques por año y bando, parte 1](sql_consulta3a.PNG)
+![Consulta 3: buques por año y bando, parte 2](sql_consulta3b.PNG)
+
+**Consulta 4: calidad de datos.** Porcentaje de barcos con año de lanzamiento: Alemania 57% (957 buques), EE. UU. 64% (473), Japón 80% (154), Reino Unido 79% (81), Italia 56% (41) y Francia 86% (28).
+
+![Consulta 4: cobertura de año por país](sql_consulta4.PNG)
+
+**Consulta 5: eventos por año con acumulado.** El año con más eventos es 1944 (57), y el acumulado final llega a los 336 eventos del dataset. Coincide con el análisis exploratorio en Python.
+
+![Consulta 5: eventos por año con acumulado](sql_consulta5.PNG)
+
+**Consulta 6: instalaciones por bando y tipo principal.** Cuenta las instalaciones según el primer tipo de cada una. El bando se asigna por el país donde está la instalación, así que los territorios (por ejemplo, Hawaii) cuentan con su potencia. Como solo se usa el primer tipo, categorías como `Army Base` quedan subestimadas.
+
+![Consulta 6: instalaciones por bando y tipo](sql_consulta6.PNG)
+
+**Archivos:** las consultas están en `sql02_consultas.sqbpro` (proyecto de DB Browser for SQLite, se abre con ese programa) y el esquema en `01_esquema.sql`.
+
+**Compatibilidad:** las consultas usan SQL estándar (CTE, funciones de ventana, `CASE`). Las funciones de ventana requieren SQLite 3.25 o superior. En otros motores (PostgreSQL, SQL Server, MySQL) pueden hacer falta ajustes menores, por ejemplo en el esquema y en el uso de alias dentro de `GROUP BY`.
+
 
 ## Hallazgos
 
