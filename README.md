@@ -113,7 +113,7 @@ Excel se usó como **tercera comprobación**: una herramienta distinta a Python 
 | Italia / Rusia / Francia / Polonia | 33 / 25 / 15 / 5 |
 | Potencias con aviones | 15 (las menores: Australia, China y Países Bajos con 2; Canadá, Checoslovaquia, Rumanía y Yugoslavia con 1) |
 
-![Tabla dinámica de aviones por potencia y bando](excel_tabla_dinamica.png)
+![Tabla dinámica de aviones por potencia y bando](excel_tabla_dinamica.PNG)
 
 **Problemas encontrados en Excel y cómo se resolvieron**
 
