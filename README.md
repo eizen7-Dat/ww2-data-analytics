@@ -89,6 +89,41 @@ Las cifras clave se comprobaron en más de una herramienta:
 | Buques del Eje en 1940 (79 submarinos y dragaminas + 21 resto = 100) | ✅ | ✅ | — |
 | Cobertura de año en Alemania: 57% | ✅ | ✅ | — |
 
+### 4. Excel: validación independiente con `BUSCARV` y tabla dinámica
+
+Excel se usó como **tercera comprobación**: una herramienta distinta a Python y SQL, sin código, para confirmar que las cifras de aviones eran correctas.
+
+**Qué se hizo**
+
+1. **Carga de datos.** `aircraft.csv` se abrió en Excel y `dim_pais.csv` se cargó con *Datos → Obtener datos → Desde texto o CSV* (codificación UTF-8, 45 filas).
+2. **Enriquecimiento con `BUSCARV`.** Se añadieron dos columnas a la hoja `aircraft` que traen la potencia y el bando de cada avión desde `dim_pais`, buscando por país. Es el equivalente en Excel del `JOIN` de SQL:
+   - `=BUSCARV(E2;dim_pais!$B:$D;2;FALSO)` → columna `potencia`
+   - `=BUSCARV(E2;dim_pais!$B:$D;3;FALSO)` → columna `bando`
+
+   (Con Excel en inglés o con otra configuración regional: `VLOOKUP(E2,dim_pais!$B:$D,2,FALSE)`.)
+3. **Tabla dinámica.** Los datos se convirtieron en tabla (Ctrl + T) y se creó una tabla dinámica con `potencia` en filas, `bando` en columnas y el recuento de `name` en valores. Se cuenta `name` y no `aircraft_id` porque Excel suma los números por defecto, y sumar identificadores no tiene sentido.
+
+**Resultado:** coincide con Python y, por potencia, con SQL.
+
+| Control | Excel |
+|---|---|
+| Total de aviones | 339 |
+| Aliados / Eje | 177 / 162 |
+| Estados Unidos / Japón / Alemania / Reino Unido | 75 / 74 / 54 / 48 |
+| Italia / Rusia / Francia / Polonia | 33 / 25 / 15 / 5 |
+| Potencias con aviones | 15 (las menores: Australia, China y Países Bajos con 2; Canadá, Checoslovaquia, Rumanía y Yugoslavia con 1) |
+
+![Tabla dinámica de aviones por potencia y bando](excel_tabla_dinamica.png)
+
+**Problemas encontrados en Excel y cómo se resolvieron**
+
+| Problema | Causa | Solución |
+|---|---|---|
+| Al abrir el CSV con doble clic, todos los datos quedaron en una sola columna | La configuración regional de Excel usa `;` como separador y el archivo usa comas | *Datos → Texto en columnas* con delimitador coma. Para los demás archivos se usó *Obtener datos → Desde texto o CSV* |
+| Las fórmulas escritas junto a la tabla `dim_pais` crearon dos columnas nuevas con `#N/D` | Una tabla de Excel se expande sola a las columnas vecinas, y en esa hoja `E2` era otra columna, no el país | Se eliminaron las columnas y las fórmulas se escribieron en la hoja `aircraft` |
+
+**Alcance y límites:** en Excel solo se validaron los aviones. Las demás tablas se validaron en Python y SQL. El libro `ww2_validacion.xlsx` no se incluye en el repositorio porque contiene datos del dataset, por eso se muestra la captura.
+
 ## Hallazgos
 
 ![Variedad por potencia](g1b_variedad_potencia.png)
