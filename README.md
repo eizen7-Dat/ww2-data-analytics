@@ -1,4 +1,4 @@
-<img width="273" height="264" alt="image" src="https://github.com/user-attachments/assets/e9fbe5f1-dd67-4394-bf8c-592628815f8d" /># Segunda Guerra Mundial: análisis de datos con Python, SQL, Excel y Power BI
+# Segunda Guerra Mundial: análisis de datos con Python, SQL, Excel y Power BI
 
 Proyecto de análisis de datos de punta a punta sobre un catálogo de aviones, barcos, vehículos, armas, instalaciones, eventos y libros de la Segunda Guerra Mundial. Incluye limpieza de datos con problemas reales de scraping, modelado, validación cruzada de cifras en tres herramientas y un dashboard en Power BI.
 
